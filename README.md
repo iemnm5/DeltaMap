@@ -1,44 +1,73 @@
-# 3 分钟上手 OpenShelf 插件模板
+# Delta Map 0.2.9
 
-用这个模板创建一个 Assetto Corsa（神力科莎）CSP 0.3.x Lua 应用。示例窗口里有一个计数器，点击「点一下」就能检查脚本是否加载成功。建议使用 CSP 0.3.1 build 4302 或更新的 0.3.x 版本。
+A live delta heatmap for the original **Assetto Corsa** on PC. See where you gained or lost time against your personal best for the same car and track layout.
 
-## 1. 创建仓库并改名
+Hover over the HUD and click **Hide** for the delta bar alone. **Show** restores the map and lap list. **Local** rotates the map with your heading. **Full** restores the entire circuit. Lap review always uses the full map. Recording continues while folded.
 
-点击 **[Use this template](https://github.com/AssettoCN/openshelf-app-template/generate)** → **Create a new repository**，选 Public，给新仓库取名，例如 `my-lap-tool`。把新仓库克隆到本地，进入仓库根目录。
+**Author:** iemnm5  
+**Target configuration:** Custom Shaders Patch (CSP) 0.2.11. The HUD supports Simplified Chinese and English.
 
-选一个唯一的插件标识（app id），长度为 2–64 个字符，以小写字母或数字开头，只用小写字母、数字、短横线或下划线。以下示例使用 `my-lap-tool`。
+## OpenShelf 安装与升级
 
-| 位置 | 需要改什么 |
-| --- | --- |
-| 根目录 | 把 `openshelf_template.lua` 改名为 `my-lap-tool.lua`。保留 `function script.windowMain(dt)` 入口，其他 Lua 模块放在 `lib/` 等子目录。 |
-| `manifest.ini` 的 `[ABOUT]` | 把 `NAME`、`AUTHOR`、`DESCRIPTION` 改为插件名、作者和一句话介绍。首次发布保留 `VERSION = 1.0.0`。 |
-| `manifest.ini` 的 `[WINDOW_...]` | 把 `ID` 改成 `my-lap-tool`，`NAME` 改成窗口标题。保留 `FUNCTION_MAIN = windowMain` 和 `ICON = icon.png`。 |
-| `icon.png` | 换成自己的方形 PNG，边长 64–512 像素，文件不超过 256 KB。 |
+下载 Releases 中的 `deltamap-v0.2.9.zip`，拖进 Content Manager 安装，或直接解压到游戏根目录。不要使用 GitHub 自动生成的 Source code 压缩包。支持 CSP 0.2.11，保留后台计时和中文、英文界面。
 
-在游戏根目录下建 `apps/lua/my-lap-tool/`，放入 `manifest.ini`、`my-lap-tool.lua`、`icon.png`、`LICENSE` 及资源。进入赛道，从右侧应用栏打开窗口。**主脚本名（去掉扩展名）、模板窗口 ID、安装目录名和投稿标识要一致。**
+从旧版升级时先退出游戏，备份文档目录下的 `Assetto Corsa/cfg/extension/state/lua/app/DeltaMap.ini`。Windows 默认不区分路径大小写，请勿同时安装独立版与 Pro 内置版。窗口 ID 已更新，首次使用时可能需要从右侧应用栏重新打开 Delta Map。
 
-## 2. 推送标签，自动打包
+## Install and run
 
-确认新仓库已启用 GitHub Actions，保存改动后在仓库根目录执行以下命令。
+**Option 1 — Content Manager (recommended)**
 
-```sh
-git add .
-git commit -m "完成第一个插件"
-git push
-git tag v1.0.0
-git push origin v1.0.0
-```
+With Assetto Corsa closed, drag the downloaded **deltamap-v0.2.9.zip** directly onto the Content Manager window. Open the top-right installation menu and click **Install** for Delta Map. Leave the ZIP intact for this method.
 
-打开 Actions →「发布 OpenShelf 插件」。成功后到 Releases 查看 `my-lap-tool-v1.0.0.zip` 和 `SHA256SUMS.txt`（含 SHA-256 和字节数）。下载 ZIP 解压到游戏根目录，确认文件直接位于 `apps/lua/my-lap-tool/`。
+**Option 2 — Manual installation**
 
-- 每次更新先改 `VERSION`，再推送对应的新标签，例如 `1.0.1` 对应 `v1.0.1`。
-- 工作流打包已跟踪的应用文件，排除根目录的 `.github/`、`README.md`、`NOTICE.md`、`.gitignore`。只提交要随应用分发的资源，保留 [MIT 许可](LICENSE)。
-- 一个 Release 只放一个 ZIP。GitHub 自动提供的 Source code 不是安装包。
+Close Assetto Corsa. Extract the ZIP into the game folder, usually `Steam/steamapps/common/assettocorsa`. After extraction you should see `assettocorsa/apps/lua/deltamap/deltamap.lua`.
+**After either installation method**
 
-## 3. 到商店投稿
+For split starts and finishes, open the app before starting. The layout must provide continuous spline progress, a lap timer and a finish result through AC. Server-only timing is not supported. The first valid timed run sets the reference.
 
-1. 用 GitHub 登录 [OpenShelf 投稿页](https://openshelf.acmods.cn/author/new)，按提示授权 GitHub App 读取新仓库。选择发布空间和仓库，展开「高级选项」，填入发布标签 `v1.0.0`，点击「解析选中仓库」。
-2. 确认插件标识是 `my-lap-tool`，核对图标、名称、作者、简介和版本。主分类六选一，分别为仪表与 HUD、驾驶辅助、圈速与遥测、摄影与画面、车辆与调校、实用工具。
-3. 开源协议填 `MIT`。可填搜索关键词（tags），例如 `lap-time, hud`。提交后在作者工作台查看静态扫描和审核进度。
+1. Start a practice session on a circuit or stage with a working track spline. Open **Delta Map** from the in-game app sidebar.
+2. Cross the timing line and complete a full valid flying lap. This establishes the first reference. On the next lap, each completed segment can be compared with it.
 
-请投稿自己的插件，保留模板仓用于学习和验证。
+## Read the HUD
+
+- **Speed bar:** compares your current speed with the reference lap at the same track position. Faster fills green to the right, slower fills red to the left. Bar length increases linearly up to a 20 km/h difference. In lap review it shows the finish-line comparison. A best saved by an older build still works for timing, but the bar stays neutral until you set a new valid best with speed data.
+- **Number below the bar:** cumulative time difference at the last completed segment, in seconds. Negative is green (ahead), positive is red (behind), and zero is white.
+- **Map:** the timed route is divided into 120–1,000 segments, targeting about 40 m each. If track length is unavailable, the app uses 120 segments. Older references are interpolated until you set a new personal best. Green means you gained time in that particular segment; red means you lost time. Small gains and losses appear pale, with smoothly blended shades along the circuit. Colour reaches full intensity at 0.200 s per segment. Unmeasured segments and differences of 0.005 s or less stay light grey (#AFAFAF). You can be ahead overall while losing time through one corner. The outlined dot marks your live position. After a completed lap, its heatmap stays on screen for the first five seconds of the next lap, including after a CUT. The new lap records immediately, and the speed bar and time delta stay live.
+- **CUT:** recording continues after an invalidation. Once CUT appears on the live HUD, it stays with that lap in history. A completed invalid lap can be reviewed, but only a valid lap can replace your saved best. An estimated invalid lap time is marked with ≈. A reset, teleport or incomplete recording can prevent a lap from being archived.
+- **Reference:** each lap keeps the reference it started with. A new personal best becomes available to subsequent laps. The best time and its segment trace persist through CSP storage for that car and layout. The ordinary lap list lasts for the current app run.
+
+## Language / 语言
+
+Auto checks the Steam language setting for Assetto Corsa when readable, then any available process locale. Chinese variants use Simplified Chinese; other or unknown languages use English. This does not read the spoken commentary or guarantee detection of the Windows display language. Hover and click the language button to cycle **Auto → 中文 → EN → Auto**. Your choice is saved. Restart the app after changing the Steam or system language.
+
+自动模式优先尝试 Steam 中本游戏的语言，再尝试进程区域设置。识别不到时回退英文。悬停点击语言按钮可在自动、简体中文和英文之间切换，选择会保存。
+
+## Controls
+
+| On screen | Action |
+|---|---|
+| 圈速记录 — Lap history | Click to expand. Up to five laps appear at once. Hover over the list and scroll, or drag its scrollbar. Click a row to review that lap. |
+| 返回实时 — Return to live | Leave the selected lap and resume the live map. If you are still reviewing a lap after leaving the pits, the HUD switches to the live map as soon as you cross the timing line to start your first flying lap. |
+| 延时刷新 / 逐段覆盖 — 5s hold / Overlay | Progressive overlay keeps the previous lap on the map. Each completed segment replaces its previous colour and gains a white outline. Segments awaiting an update retain their black outline. Hover over the HUD to switch back to the default five-second hold. The selection is saved. Historical laps always show their original heatmap. |
+| − / + | Hover over the HUD to reveal the controls. Each click changes the whole HUD by 10 percentage points, from 40% to 200%. |
+| 车手 — Drivers | Hover over the HUD to cycle **Off → Auto → On**. On shows all connected, active drivers on the live online map. Dots show CSP's reported position, or a dash if unavailable. Your larger dot has a double outline and is drawn last. The setting is saved. Previous Off and On choices are carried over. |
+| 彩色 / 单色 — Colour / Mono | Toggle the marker palette. In colour, your outline is cyan. A four-wheel excursion flashes yellow for up to three seconds, excluding the pits. Next in priority are the purple race leader, your cyan fill, and blue opponents a full lap or more ahead of you in a race. Other drivers ahead in the standings are orange, those behind are green, and unclassified drivers are grey. Lap gaps use completed laps plus fractional track progress. In mono, your dot is white with a black number and opponents are dark with white numbers. Connected cars in pit boxes and the pit lane use the same rank markers. The palette selection is saved. |
+| 锁定 / 解锁 — Lock / Unlock | Fix or release the HUD position and zoom. History remains accessible when locked. |
+
+### Automatic traffic
+
+- **Practice:** A car within 100 m ahead or behind along the circuit reveals the full field. Traffic hides after five continuous seconds with nobody within 150 m. The distance wraps across the timing line and ignores lap count. Cars in the pits and pit lane do not trigger the overlay.
+- **Qualifying:** Traffic stays on from pit exit. Reviewing a lap still works throughout the out lap. Crossing the timing line to begin the first flying lap returns the HUD to live.
+- **Race:** Traffic appears on the grid. Taking the grid before the start returns the HUD to live once. Selecting history again is allowed.
+- Nearby cars never interrupt lap review. Live traffic is hidden in historical laps, offline sessions and replays.
+
+## Help and credits
+
+If the first lap has no colours, check that you have finished a complete valid lap since crossing the timing line, or have a saved best for this exact car and layout. If the map itself is missing, try a stock circuit to check the track spline. To report a problem, leave a comment under the Bilibili or Douyin video, reply to the Delta Map thread on OverTake, or comment on the Patreon release post. Please include the app version, CSP build, car, track layout and a screenshot.
+
+Barlow Condensed ExtraBold Italic is by The Barlow Project Authors. Its SIL Open Font License is included in `OFL.txt`. Delta Map is an independent community app by iemnm5.
+
+## Building a release
+
+This repository follows the [OpenShelf template](https://github.com/AssettoCN/openshelf-app-template). Keep the entry point, window ID and installation directory aligned with `deltamap`. Push a tag matching the manifest version (for example `v0.2.9`) to build the install ZIP and SHA256SUMS.txt. The template workflow is distributed under MIT. Barlow Condensed remains under the SIL Open Font License in OFL.txt.
